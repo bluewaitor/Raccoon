@@ -45,8 +45,25 @@ export default function TimestampTool() {
   const { t } = useT();
 
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
+    let timer: ReturnType<typeof setTimeout>;
+    function refreshClock() {
+      clearTimeout(timer);
+      if (document.hidden) return;
+      const instant = Date.now();
+      setNow(instant);
+      // Reading the wall clock each tick and aligning to the next whole
+      // second avoids accumulated drift and catches up after a suspended tab.
+      timer = setTimeout(refreshClock, 1000 - (instant % 1000));
+    }
+
+    refreshClock();
+    document.addEventListener('visibilitychange', refreshClock);
+    window.addEventListener('focus', refreshClock);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refreshClock);
+      window.removeEventListener('focus', refreshClock);
+    };
   }, []);
 
   useEffect(() => {
@@ -94,7 +111,9 @@ export default function TimestampTool() {
   }
 
   function useNow() {
-    setDraft({ field: 'timestamp', value: String(Date.now()) });
+    const instant = Date.now();
+    setNow(instant);
+    setDraft({ field: 'timestamp', value: String(instant) });
     setUnit('milliseconds');
   }
 

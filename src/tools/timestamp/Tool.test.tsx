@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../../i18n/context';
 import TimestampTool from './Tool';
@@ -7,6 +7,7 @@ describe('timestamp tool', () => {
   afterEach(() => {
     localStorage.clear();
     vi.unstubAllGlobals();
+    vi.useRealTimers();
   });
 
   function mount() {
@@ -14,13 +15,41 @@ describe('timestamp tool', () => {
     return render(<I18nProvider><TimestampTool /></I18nProvider>);
   }
 
-  it('shows a live browser-zone clock even while editing a converted value', () => {
+  it('ticks on wall-clock seconds without changing input or converted output', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-16T12:00:00.250Z'));
     mount();
-    const clock = screen.getByRole('region', { name: 'Current time' });
-    expect(within(clock).getByText(/Browser time zone/)).toBeVisible();
+    const clock = within(screen.getByRole('region', { name: 'Current time' }));
+    expect(clock.getByText(/Browser time zone/)).toBeVisible();
+    expect(clock.getByText('2026-12-16T12:00:00.250Z')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Try a millisecond timestamp' }));
+    const timestamp = screen.getByLabelText('Timestamp or date');
+    const calendar = screen.getByLabelText('Date and time (editable)');
+    const convertedDate = (calendar as HTMLInputElement).value;
+
+    act(() => vi.advanceTimersByTime(750));
+    expect(clock.getByText('2026-12-16T12:00:01.000Z')).toBeVisible();
+    act(() => vi.advanceTimersByTime(1000));
+    expect(clock.getByText('2026-12-16T12:00:02.000Z')).toBeVisible();
+    expect(timestamp).toHaveValue('1700000000123');
+    expect(calendar).toHaveValue(convertedDate);
     expect(screen.getByText('2023-11-14T22:13:20.123Z')).toBeVisible();
-    expect(within(clock).getByRole('button', { name: /Current time · Unix timestamp \(ms\)/ })).toBeVisible();
+  });
+
+  it('catches up on focus and uses the exact current millisecond on demand', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-16T12:00:00.000Z'));
+    mount();
+    const clock = within(screen.getByRole('region', { name: 'Current time' }));
+    vi.setSystemTime(new Date('2026-12-16T12:05:30.125Z'));
+    fireEvent.focus(window);
+    expect(clock.getByText('2026-12-16T12:05:30.125Z')).toBeVisible();
+
+    act(() => vi.advanceTimersByTime(100));
+    fireEvent.click(screen.getByRole('button', { name: 'Use current time' }));
+    expect(screen.getByLabelText('Timestamp or date')).toHaveValue(String(Date.parse('2026-12-16T12:05:30.225Z')));
+    expect(screen.getByLabelText('Timestamp unit')).toHaveValue('milliseconds');
+    expect(clock.getByText('2026-12-16T12:05:30.225Z')).toBeVisible();
   });
 
   it('overrides timestamp units, validates date inputs, and copies a single result', async () => {
