@@ -3,6 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const preferences = JSON.parse(localStorage.getItem('raccoon-appearance') || '{}');
+        for (const key of ['theme', 'font', 'size']) {
+          if (typeof preferences?.[key] === 'string') {
+            document.documentElement.dataset[key] = preferences[key];
+          }
+        }
+      } catch {
+        // Blocked storage or an old preference should not prevent rendering.
+      }
+    </script>
     <title>Raccoon — 开发者工具箱</title>
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%raccoon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
