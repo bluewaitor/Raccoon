@@ -4,9 +4,9 @@ import { getTools, findTool } from './registry';
 const mockT = (key: string) => `[${key}]`;
 
 describe('getTools', () => {
-  it('returns all 4 tools', () => {
+  it('returns all 5 tools', () => {
     const tools = getTools(mockT);
-    expect(tools).toHaveLength(4);
+    expect(tools).toHaveLength(5);
   });
 
   it('translates tool names via t function', () => {
@@ -24,7 +24,7 @@ describe('getTools', () => {
   it('includes all expected tool ids', () => {
     const tools = getTools(mockT);
     const ids = tools.map((t) => t.id);
-    expect(ids).toEqual(['timestamp', 'json', 'base64', 'url']);
+    expect(ids).toEqual(['timestamp', 'json', 'json-diff', 'base64', 'url']);
   });
 });
 

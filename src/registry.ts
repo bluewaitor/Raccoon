@@ -35,6 +35,14 @@ const toolDefs: {
     component: lazy(() => import('./tools/json/Tool')),
   },
   {
+    id: 'json-diff',
+    nameKey: 'jsonDiff.name',
+    descKey: 'jsonDiff.description',
+    keywords: ['json', 'diff', 'compare', '对比', '差异', '接口'],
+    icon: '+/−',
+    component: lazy(() => import('./tools/json-diff/Tool')),
+  },
+  {
     id: 'base64',
     nameKey: 'base64.name',
     descKey: 'base64.description',
