@@ -123,6 +123,8 @@
   "jsonTime.description": "查找 JSON 中的日期和时间戳，显示本地时间和 UTC。",
   "textLines.name": "文本去重排序",
   "textLines.description": "清理空行和重复行，按自然顺序排序。",
+  "batchTime.name": "批量时间戳转换",
+  "batchTime.description": "按行转换时间戳，查看本地时间与 UTC。",
   "base64.name": "Base64 编码器",
   "base64.description": "编码或解码 Base64 字符串",
   "base64.decode": "解码",

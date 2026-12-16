@@ -27,6 +27,14 @@ const toolDefs: {
     component: lazy(() => import('./tools/timestamp/Tool')),
   },
   {
+    id: 'batch-timestamp',
+    nameKey: 'batchTime.name',
+    descKey: 'batchTime.description',
+    keywords: ['timestamp', 'batch', 'epoch', '批量', '时间戳', '日志'],
+    icon: 'TS+',
+    component: lazy(() => import('./tools/batch-timestamp/Tool')),
+  },
+  {
     id: 'json',
     nameKey: 'json.name',
     descKey: 'json.description',
