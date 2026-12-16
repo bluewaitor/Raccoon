@@ -11,20 +11,20 @@ describe('getTools', () => {
 
   it('translates tool names via t function', () => {
     const tools = getTools(mockT);
-    expect(tools[0]!.name).toBe('[json.name]');
-    expect(tools[0]!.description).toBe('[json.description]');
+    expect(tools[0]!.name).toBe('[timestamp.name]');
+    expect(tools[0]!.description).toBe('[timestamp.description]');
   });
 
   it('preserves keywords and icon', () => {
     const tools = getTools(mockT);
-    expect(tools[0]!.keywords).toContain('json');
-    expect(tools[0]!.icon).toBe('{ }');
+    expect(tools[0]!.keywords).toContain('timestamp');
+    expect(tools[0]!.icon).toBe('TS');
   });
 
   it('includes all expected tool ids', () => {
     const tools = getTools(mockT);
     const ids = tools.map((t) => t.id);
-    expect(ids).toEqual(['json', 'timestamp', 'base64', 'url']);
+    expect(ids).toEqual(['timestamp', 'json', 'base64', 'url']);
   });
 });
 

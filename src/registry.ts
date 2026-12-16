@@ -19,20 +19,20 @@ const toolDefs: {
   component: LazyExoticComponent<ComponentType>;
 }[] = [
   {
-    id: 'json',
-    nameKey: 'json.name',
-    descKey: 'json.description',
-    keywords: ['json', 'format', 'minify', 'validate', 'pretty'],
-    icon: '{ }',
-    component: lazy(() => import('./tools/json/Tool')),
-  },
-  {
     id: 'timestamp',
     nameKey: 'timestamp.name',
     descKey: 'timestamp.description',
     keywords: ['timestamp', 'time', 'date', 'epoch', 'unix', 'iso'],
     icon: 'TS',
     component: lazy(() => import('./tools/timestamp/Tool')),
+  },
+  {
+    id: 'json',
+    nameKey: 'json.name',
+    descKey: 'json.description',
+    keywords: ['json', 'format', 'minify', 'validate', 'pretty'],
+    icon: '{ }',
+    component: lazy(() => import('./tools/json/Tool')),
   },
   {
     id: 'base64',
