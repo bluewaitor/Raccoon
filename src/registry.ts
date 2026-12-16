@@ -58,6 +58,14 @@ const toolDefs: {
     icon: 'URL',
     component: lazy(() => import('./tools/url/Tool')),
   },
+  {
+    id: 'url-query',
+    nameKey: 'urlQuery.name',
+    descKey: 'urlQuery.description',
+    keywords: ['url', 'query', 'params', 'searchparams', '参数', '查询参数'],
+    icon: '?=',
+    component: lazy(() => import('./tools/url-query/Tool')),
+  },
 ];
 
 export function getTools(t: (key: TranslationKey) => string): ToolRegistration[] {

@@ -117,6 +117,8 @@
   "jsonDiff.resultTooLarge": "Too many or too-long difference paths. Compare smaller sections at a time.",
   "jsonDiff.tooDeep": "This JSON is nested more than 100 levels deep.",
   "jsonDiff.unsafeNumber": "A number is outside the safe range. Quote large IDs or numbers as strings to compare them accurately.",
+  "urlQuery.name": "URL Query Editor",
+  "urlQuery.description": "Edit query parameters while preserving duplicates, order, and URL fragments.",
   "base64.name": "Base64 Encoder",
   "base64.description": "Encode or decode Base64 strings",
   "base64.decode": "Decode",

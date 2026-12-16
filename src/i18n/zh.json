@@ -117,6 +117,8 @@
   "jsonDiff.resultTooLarge": "差异路径太多或太长，请按数据片段分开对比。",
   "jsonDiff.tooDeep": "这份 JSON 的嵌套超过 100 层。",
   "jsonDiff.unsafeNumber": "存在超出安全范围的数字。请将长 ID 或大数加上引号，转换为字符串后再对比。",
+  "urlQuery.name": "URL 参数编辑器",
+  "urlQuery.description": "编辑查询参数，保留重复项、顺序和链接片段。",
   "base64.name": "Base64 编码器",
   "base64.description": "编码或解码 Base64 字符串",
   "base64.decode": "解码",
