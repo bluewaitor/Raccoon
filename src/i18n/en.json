@@ -121,6 +121,8 @@
   "urlQuery.description": "Edit query parameters while preserving duplicates, order, and URL fragments.",
   "jsonTime.name": "JSON Time Inspector",
   "jsonTime.description": "Find dates and timestamps in JSON and display local time and UTC.",
+  "textLines.name": "Text Line Cleaner",
+  "textLines.description": "Remove blank or duplicate lines and sort them naturally.",
   "base64.name": "Base64 Encoder",
   "base64.description": "Encode or decode Base64 strings",
   "base64.decode": "Decode",

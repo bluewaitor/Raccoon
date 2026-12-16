@@ -74,6 +74,14 @@ const toolDefs: {
     icon: '?=',
     component: lazy(() => import('./tools/url-query/Tool')),
   },
+  {
+    id: 'text-lines',
+    nameKey: 'textLines.name',
+    descKey: 'textLines.description',
+    keywords: ['text', 'lines', 'dedupe', 'sort', 'trim', '去重', '排序', '文本'],
+    icon: 'Aa',
+    component: lazy(() => import('./tools/text-lines/Tool')),
+  },
 ];
 
 export function getTools(t: (key: TranslationKey) => string): ToolRegistration[] {

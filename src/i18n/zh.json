@@ -121,6 +121,8 @@
   "urlQuery.description": "编辑查询参数，保留重复项、顺序和链接片段。",
   "jsonTime.name": "JSON 时间识别",
   "jsonTime.description": "查找 JSON 中的日期和时间戳，显示本地时间和 UTC。",
+  "textLines.name": "文本去重排序",
+  "textLines.description": "清理空行和重复行，按自然顺序排序。",
   "base64.name": "Base64 编码器",
   "base64.description": "编码或解码 Base64 字符串",
   "base64.decode": "解码",
