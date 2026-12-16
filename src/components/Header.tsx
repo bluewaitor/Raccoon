@@ -15,9 +15,7 @@ export function Header() {
           onClick={() => navigate({ to: '/' })}
           className="flex items-center gap-2.5 text-lg font-semibold text-text-primary hover:opacity-80 transition-opacity"
         >
-          <div className="w-7 h-7 bg-accent rounded-md flex items-center justify-center text-sm font-mono text-white font-bold">
-            R
-          </div>
+          <img src={`${import.meta.env.BASE_URL}raccoon.svg`} alt="" width={28} height={28} className="shrink-0" />
           <span className="font-mono">Raccoon</span>
         </button>
         <LanguageToggle />
