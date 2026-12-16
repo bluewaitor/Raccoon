@@ -119,6 +119,8 @@
   "jsonDiff.unsafeNumber": "A number is outside the safe range. Quote large IDs or numbers as strings to compare them accurately.",
   "urlQuery.name": "URL Query Editor",
   "urlQuery.description": "Edit query parameters while preserving duplicates, order, and URL fragments.",
+  "jsonTime.name": "JSON Time Inspector",
+  "jsonTime.description": "Find dates and timestamps in JSON and display local time and UTC.",
   "base64.name": "Base64 Encoder",
   "base64.description": "Encode or decode Base64 strings",
   "base64.decode": "Decode",

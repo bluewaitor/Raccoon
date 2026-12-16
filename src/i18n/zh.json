@@ -119,6 +119,8 @@
   "jsonDiff.unsafeNumber": "存在超出安全范围的数字。请将长 ID 或大数加上引号，转换为字符串后再对比。",
   "urlQuery.name": "URL 参数编辑器",
   "urlQuery.description": "编辑查询参数，保留重复项、顺序和链接片段。",
+  "jsonTime.name": "JSON 时间识别",
+  "jsonTime.description": "查找 JSON 中的日期和时间戳，显示本地时间和 UTC。",
   "base64.name": "Base64 编码器",
   "base64.description": "编码或解码 Base64 字符串",
   "base64.decode": "解码",

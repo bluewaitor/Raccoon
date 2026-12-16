@@ -43,6 +43,14 @@ const toolDefs: {
     component: lazy(() => import('./tools/json-diff/Tool')),
   },
   {
+    id: 'json-time',
+    nameKey: 'jsonTime.name',
+    descKey: 'jsonTime.description',
+    keywords: ['json', 'time', 'timestamp', 'date', 'utc', '时间戳', '日期', '时间字段'],
+    icon: 'J·T',
+    component: lazy(() => import('./tools/json-time/Tool')),
+  },
+  {
     id: 'base64',
     nameKey: 'base64.name',
     descKey: 'base64.description',
