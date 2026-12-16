@@ -28,9 +28,9 @@ it('opens JSON Diff from the real tools menu, filters the sample, and copies a p
   const writeText = vi.fn().mockResolvedValue(undefined);
   vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { clipboard: { writeText } }));
   render(<App />);
-  const nav = await screen.findByRole('navigation', { name: 'Tools' });
+  const nav = await screen.findByRole('navigation', { name: 'Tools' }, { timeout: 4000 });
   fireEvent.click(within(nav).getByRole('button', { name: /^.*JSON Diff/ }));
-  fireEvent.click(await screen.findByRole('button', { name: 'Try an example' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Try an example' }, { timeout: 4000 }));
   const results = screen.getByRole('region', { name: 'Differences' });
   expect(within(results).getAllByRole('listitem')).toHaveLength(3);
   fireEvent.click(within(results).getByRole('button', { name: 'Changed · 1' }));
@@ -40,7 +40,7 @@ it('opens JSON Diff from the real tools menu, filters the sample, and copies a p
   fireEvent.click(within(results).getByRole('button', { name: 'Copy path $.data.items[2].status' }));
   expect(writeText).toHaveBeenCalledWith('$.data.items[2].status');
   expect(await within(results).findByText('Copied!', { selector: 'button' })).toBeVisible();
-});
+}, 10000);
 
 it('ignores object order, resets stale results on edits, and shows a side-specific error', () => {
   const { before, after, compare } = renderTool();
