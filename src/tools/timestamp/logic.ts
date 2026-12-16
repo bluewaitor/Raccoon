@@ -107,7 +107,11 @@ export function parseTimestamp(input: string, t: TFn = identity, options: Timest
     unit = options.unit === 'milliseconds' || options.unit === 'seconds'
       ? options.unit
       : Math.abs(n) >= 10_000_000_000 ? 'milliseconds' : 'seconds';
-    date = new Date(unit === 'milliseconds' ? n : n * 1000);
+    // Decimal seconds produced by the editor have at most three decimal
+    // places. Round those products to avoid losing a millisecond to IEEE 754.
+    const exactDecimal = /^[+-]?(?:\d+(?:\.\d{0,3})?|\.\d{1,3})$/.test(value);
+    const milliseconds = n * 1000;
+    date = new Date(unit === 'milliseconds' ? n : exactDecimal ? Math.round(milliseconds) : milliseconds);
   } else {
     const zone = options.inputTimeZone ?? 'local';
     const match = value.match(isoLike);
@@ -129,6 +133,16 @@ export function parseTimestamp(input: string, t: TFn = identity, options: Timest
   if (!date) return { error: t('timestamp.error.unrecognized') };
   if (Number.isNaN(date.getTime())) return { error: t('timestamp.error.outOfRange') };
   return formatResult(date, relativeTimestamp(date.getTime(), t), unit);
+}
+
+export function timestampEditorValue(milliseconds: number, unit: TimestampUnit): string {
+  if (unit === 'milliseconds' || (unit === 'auto' && Math.abs(milliseconds) >= 10_000_000_000)) {
+    return String(milliseconds);
+  }
+  const absolute = Math.abs(milliseconds);
+  const whole = Math.floor(absolute / 1000);
+  const fractional = absolute % 1000;
+  return `${milliseconds < 0 ? '-' : ''}${whole}${fractional ? '.' + String(fractional).padStart(3, '0').replace(/0+$/, '') : ''}`;
 }
 
 export function nowTimestamp(t: TFn = identity, now = Date.now()): TimestampResult {

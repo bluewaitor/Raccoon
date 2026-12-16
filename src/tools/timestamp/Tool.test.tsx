@@ -37,4 +37,51 @@ describe('timestamp tool', () => {
     fireEvent.change(field, { target: { value: '2023-02-29' } });
     expect(screen.getByRole('alert')).toHaveTextContent(/couldn.t parse/i);
   });
+
+  it('pre-fills an editable date and updates the timestamp as that date changes', () => {
+    mount();
+    const timestamp = screen.getByLabelText('Timestamp or date');
+    const calendar = screen.getByLabelText('Date and time (editable)');
+    fireEvent.change(screen.getByLabelText('ISO date without a time zone'), { target: { value: 'utc' } });
+    fireEvent.change(timestamp, { target: { value: '1700000000123' } });
+    expect(calendar).toHaveValue('2023-11-14T22:13:20.123');
+    fireEvent.change(calendar, { target: { value: '2023-11-14T22:13:21.123' } });
+    expect(timestamp).toHaveValue('1700000001123');
+    expect(screen.getByText('2023-11-14T22:13:21.123Z')).toBeVisible();
+    expect(screen.getByText('1700000001')).toBeVisible();
+    fireEvent.change(timestamp, { target: { value: '1700000002123' } });
+    expect(calendar).toHaveValue('2023-11-14T22:13:22.123');
+  });
+
+  it('keeps invalid draft text while clearing the opposite field and its old results', () => {
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Try an offset date' }));
+    const timestamp = screen.getByLabelText('Timestamp or date');
+    const calendar = screen.getByLabelText('Date and time (editable)');
+    expect(timestamp).toHaveValue('1797419340000');
+    expect(screen.getByText('2026-12-16T11:09:00.000Z')).toBeVisible();
+    fireEvent.change(calendar, { target: { value: '2026' } });
+    expect(calendar).toHaveValue('2026');
+    expect(calendar).toHaveAttribute('aria-invalid', 'true');
+    expect(timestamp).toHaveValue('');
+    expect(screen.queryByText('2026-12-16T11:09:00.000Z')).not.toBeInTheDocument();
+    fireEvent.change(calendar, { target: { value: '' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(timestamp).toHaveValue('');
+  });
+
+  it('formats seconds without losing millisecond precision when editing back', () => {
+    mount();
+    const timestamp = screen.getByLabelText('Timestamp or date');
+    const date = screen.getByLabelText('Date and time (editable)');
+    fireEvent.change(date, { target: { value: '1970-01-01T00:00:01.001Z' } });
+    expect(timestamp).toHaveValue('1.001');
+    fireEvent.change(screen.getByLabelText('Timestamp unit'), { target: { value: 'milliseconds' } });
+    expect(timestamp).toHaveValue('1001');
+    fireEvent.change(screen.getByLabelText('Timestamp unit'), { target: { value: 'seconds' } });
+    expect(timestamp).toHaveValue('1.001');
+    fireEvent.change(timestamp, { target: { value: '1.002' } });
+    expect(screen.getByText('1970-01-01T00:00:01.002Z')).toBeVisible();
+  });
+
 });

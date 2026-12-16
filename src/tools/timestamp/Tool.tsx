@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Explanation, InputPanel, OutputPanel, ToolLayout } from '../../components/ToolLayout';
 import { useT } from '../../i18n/context';
-import { nowTimestamp, parseTimestamp, relativeTimestamp, type InputTimeZone, type TimestampUnit } from './logic';
+import { nowTimestamp, parseTimestamp, relativeTimestamp, timestampEditorValue, type InputTimeZone, type TimestampUnit } from './logic';
 
 const control = 'rounded-md border border-surface-2 bg-surface-0 px-2.5 py-2 text-[13px] text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent';
 const action = 'rounded-md px-2 py-1 text-xs text-text-secondary bg-surface-2 hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent';
@@ -33,12 +33,14 @@ function ValueRow({ label, value, detail, copyLabel, buttonText, onCopy }: Value
 }
 
 export default function TimestampTool() {
-  const [input, setInput] = useState('');
+  const [draft, setDraft] = useState<{ field: 'timestamp' | 'date'; value: string }>({ field: 'timestamp', value: '' });
   const [unit, setUnit] = useState<TimestampUnit>('auto');
   const [inputTimeZone, setInputTimeZone] = useState<InputTimeZone>('local');
   const [now, setNow] = useState(Date.now);
   const [copyResult, setCopyResult] = useState<{ id: string; label: string; ok: boolean } | null>(null);
   const inputId = useId();
+  const dateId = useId();
+  const dateHelpId = useId();
   const clockId = useId();
   const { t } = useT();
 
@@ -53,11 +55,22 @@ export default function TimestampTool() {
     return () => clearTimeout(id);
   }, [copyResult]);
 
-  const result = useMemo(() => input.trim() ? parseTimestamp(input, t, { unit, inputTimeZone }) : null,
-    [input, t, unit, inputTimeZone]);
+  const result = useMemo(() => {
+    if (!draft.value.trim()) return null;
+    const result = parseTimestamp(draft.value, t, { unit, inputTimeZone });
+    // Pasting dates into the timestamp editor still works. The date editor, on
+    // the other hand, must not treat a partially typed year as an epoch.
+    return draft.field === 'date' && 'unit' in result
+      ? { error: t('timestamp.error.unrecognized') }
+      : result;
+  }, [draft, t, unit, inputTimeZone]);
   const current = nowTimestamp(t, now);
   const error = result && 'error' in result ? result.error : null;
   const data = result && !('error' in result) ? result : null;
+  const timestampValue = draft.field === 'timestamp' ? draft.value : data ? timestampEditorValue(data.milliseconds, unit) : '';
+  const dateValue = draft.field === 'date' ? draft.value : data
+    ? inputTimeZone === 'utc' ? data.iso.slice(0, -1) : data.local.slice(0, -6)
+    : '';
 
   async function copy(id: string, label: string, value: string | number) {
     try {
@@ -81,7 +94,7 @@ export default function TimestampTool() {
   }
 
   function useNow() {
-    setInput(String(Date.now()));
+    setDraft({ field: 'timestamp', value: String(Date.now()) });
     setUnit('milliseconds');
   }
 
@@ -101,23 +114,24 @@ export default function TimestampTool() {
           {row('now-ms', t('timestamp.unixMs'), current.milliseconds, undefined, true)}
         </dl>
       </section>
+      <p className="mb-3 text-sm text-text-muted">{t('timestamp.editEither')}</p>
       <ToolLayout error={error}>
-        <InputPanel label={t('common.input')} action={<button type="button" onClick={useNow} className={action}>{t('timestamp.now')}</button>}>
+        <InputPanel label={t('timestamp.timestampEditor')} action={<button type="button" onClick={useNow} className={action}>{t('timestamp.now')}</button>}>
           <div className="space-y-4 p-4">
             <div>
               <label htmlFor={inputId} className="mb-1.5 block text-xs font-medium text-text-muted">{t('timestamp.inputLabel')}</label>
               <input
                 id={inputId}
-                value={input}
-                onChange={e => setInput(e.target.value)}
+                value={timestampValue}
+                onChange={e => setDraft({ field: 'timestamp', value: e.target.value })}
                 placeholder={t('timestamp.placeholder')}
                 className={`${control} w-full font-mono placeholder:text-text-dim`}
                 autoComplete="off"
                 spellCheck={false}
-                aria-invalid={error !== null}
+                aria-invalid={error !== null && draft.field === 'timestamp'}
               />
             </div>
-            <div className="grid gap-3 lg:grid-cols-2">
+            <div>
               <label className="block min-w-0 text-xs font-medium text-text-muted">
                 {t('timestamp.fieldUnit')}
                 <select className={`${control} mt-1.5 w-full`} value={unit} onChange={e => setUnit(e.target.value as TimestampUnit)}>
@@ -126,27 +140,51 @@ export default function TimestampTool() {
                   <option value="milliseconds">{t('timestamp.unitMilliseconds')}</option>
                 </select>
               </label>
-              <label className="block min-w-0 text-xs font-medium text-text-muted">
-                {t('timestamp.fieldZone')}
-                <select className={`${control} mt-1.5 w-full`} value={inputTimeZone} onChange={e => setInputTimeZone(e.target.value as InputTimeZone)}>
-                  <option value="local">{t('timestamp.inputLocal')}</option>
-                  <option value="utc">{t('timestamp.inputUtc')}</option>
-                </select>
-              </label>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" className={action} onClick={() => { setUnit('auto'); setInput('1700000000123'); }}>{t('timestamp.sampleTimestamp')}</button>
-              <button type="button" className={action} onClick={() => setInput('2026-12-16T19:09:00+08:00')}>{t('timestamp.sampleDate')}</button>
+              <button type="button" className={action} onClick={() => { setUnit('auto'); setDraft({ field: 'timestamp', value: '1700000000123' }); }}>{t('timestamp.sampleTimestamp')}</button>
             </div>
           </div>
         </InputPanel>
+        <OutputPanel label={t('timestamp.dateEditor')}>
+          <div className="space-y-4 p-4">
+            <div>
+              <label htmlFor={dateId} className="mb-1.5 block text-xs font-medium text-text-muted">{t('timestamp.dateInput')}</label>
+              <input id={dateId}
+                value={dateValue}
+                onChange={e => setDraft({ field: 'date', value: e.target.value })}
+                placeholder={t('timestamp.datePlaceholder')}
+                className={`${control} w-full font-mono placeholder:text-text-dim`}
+                autoComplete="off"
+                spellCheck={false}
+                aria-invalid={error !== null && draft.field === 'date'}
+                aria-describedby={dateHelpId}
+              />
+              <p id={dateHelpId} className="mt-1.5 text-xs text-text-muted break-words">{inputTimeZone === 'local'
+                ? `${t('timestamp.clockLocal')} · ${current.zone}`
+                : t('timestamp.utcTime')}</p>
+            </div>
+            <label className="block min-w-0 text-xs font-medium text-text-muted">
+              {t('timestamp.fieldZone')}
+              <select className={`${control} mt-1.5 w-full`} value={inputTimeZone} onChange={e => setInputTimeZone(e.target.value as InputTimeZone)}>
+                <option value="local">{t('timestamp.inputLocal')}</option>
+                <option value="utc">{t('timestamp.inputUtc')}</option>
+              </select>
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={action} onClick={() => setDraft({ field: 'date', value: '2026-12-16T19:09:00+08:00' })}>{t('timestamp.sampleDate')}</button>
+            </div>
+          </div>
+        </OutputPanel>
+      </ToolLayout>
+      <div className="mb-4">
         <OutputPanel label={t('common.output')}>
           <div className="p-4">
-            <p className="text-xs text-text-muted">{data?.unit
+            {(data?.unit || !data) && <p className="text-xs text-text-muted">{data?.unit
               ? t('timestamp.detected', { unit: t(data.unit === 'milliseconds' ? 'timestamp.unitMilliseconds' : 'timestamp.unitSeconds') })
-              : data ? null : t('timestamp.pasteToSee')}</p>
+              : t('timestamp.pasteToSee')}</p>}
             {data && (
-              <dl className="divide-y divide-surface-2">
+              <dl className="grid gap-x-8 sm:grid-cols-2">
                 {row('local', t('timestamp.localTime'), data.local, `${data.zone} · ${data.offset}`)}
                 {row('iso', t('timestamp.iso8601'), data.iso)}
                 {row('seconds', t('timestamp.unixEpoch'), data.unix)}
@@ -157,7 +195,7 @@ export default function TimestampTool() {
             )}
           </div>
         </OutputPanel>
-      </ToolLayout>
+      </div>
       <p className={copyResult && !copyResult.ok ? 'mb-2 text-xs text-error' : 'sr-only'} role="status">{copyResult
         ? copyResult.ok ? `${t('common.copied')} · ${copyResult.label}` : t('timestamp.copyFailed')
         : null}</p>
