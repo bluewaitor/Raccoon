@@ -125,6 +125,8 @@
   "textLines.description": "Remove blank or duplicate lines and sort them naturally.",
   "batchTime.name": "Batch Timestamp Converter",
   "batchTime.description": "Convert timestamps line by line to local time and UTC.",
+  "jsonExtract.name": "JSON Field Extractor",
+  "jsonExtract.description": "Select fields from a JSON array and copy them as a table.",
   "base64.name": "Base64 Encoder",
   "base64.description": "Encode or decode Base64 strings",
   "base64.decode": "Decode",

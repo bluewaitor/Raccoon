@@ -59,6 +59,14 @@ const toolDefs: {
     component: lazy(() => import('./tools/json-time/Tool')),
   },
   {
+    id: 'json-extract',
+    nameKey: 'jsonExtract.name',
+    descKey: 'jsonExtract.description',
+    keywords: ['json', 'extract', 'fields', 'table', '字段', '提取', '表格'],
+    icon: '{→}',
+    component: lazy(() => import('./tools/json-extract/Tool')),
+  },
+  {
     id: 'base64',
     nameKey: 'base64.name',
     descKey: 'base64.description',

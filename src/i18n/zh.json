@@ -125,6 +125,8 @@
   "textLines.description": "清理空行和重复行，按自然顺序排序。",
   "batchTime.name": "批量时间戳转换",
   "batchTime.description": "按行转换时间戳，查看本地时间与 UTC。",
+  "jsonExtract.name": "JSON 字段提取",
+  "jsonExtract.description": "从 JSON 数组点选字段并生成可复制的表格。",
   "base64.name": "Base64 编码器",
   "base64.description": "编码或解码 Base64 字符串",
   "base64.decode": "解码",
